@@ -210,6 +210,15 @@ def fake_get(routes):
     return get
 
 
+def raises(error, call, why):
+    """Assert that call() raises error."""
+    try:
+        call()
+    except error:
+        return
+    raise AssertionError(why)
+
+
 def utc(*args):
     return datetime(*args, tzinfo=timezone.utc)
 
@@ -510,23 +519,23 @@ def test_http_errors():
 
         watch.urllib.request.urlopen = urlopen
         codes[:] = [429, 429]
-        try:
-            watch.get("https://a.example/jobs")
-            raise AssertionError("second 429 must stop")
-        except watch.Throttled:
-            pass
+        raises(
+            watch.Throttled,
+            lambda: watch.get("https://a.example/jobs"),
+            "second 429 must stop",
+        )
         assert codes == [] and watch.host_until["a.example"] > 0
-        try:
-            watch.get("https://a.example/other")
-            raise AssertionError("a cooling host must not be asked")
-        except watch.Cooling:
-            pass
+        raises(
+            watch.Cooling,
+            lambda: watch.get("https://a.example/other"),
+            "a cooling host must not be asked",
+        )
         codes[:] = [404]
-        try:
-            watch.get("https://b.example/jobs")
-            raise AssertionError("404 means the board is gone")
-        except watch.Gone:
-            pass
+        raises(
+            watch.Gone,
+            lambda: watch.get("https://b.example/jobs"),
+            "404 means the board is gone",
+        )
         codes[:] = [304]
         assert watch.get("https://c.example/feed", cache=True) is None
         assert len((watch.HERE / "requests.log").read_text().splitlines()) == 4
@@ -581,11 +590,11 @@ def test_untrusted_links_stay_public():
         "https://www.linkedin.com/jobs/view/1",
     ):
         assert not sources.fetchable(url), url
-    try:
-        list(sources.records({"jobs": []}, dict, "x"))
-        raise AssertionError("an object instead of a list must raise")
-    except TypeError:
-        pass
+    raises(
+        TypeError,
+        lambda: list(sources.records({"jobs": []}, dict, "x")),
+        "an object instead of a list must raise",
+    )
 
 
 if __name__ == "__main__":
