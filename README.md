@@ -1,6 +1,8 @@
 # job-watch
 
-A Claude Code skill that sets up a job watcher on your own computer. Every few minutes it checks the public job boards of the companies you pick (Greenhouse, Lever and Ashby), has Claude score each new post against your resume, writes an application packet for good matches and pings your phone. You read the packet, fix what it flags and submit the application yourself.
+A Claude Code skill that runs a job watcher on your own computer. It is built for software, security, ML and data jobs, new grad roles and internships, where applying in the first few minutes helps.
+
+Every 2 minutes (less often for a few slow feeds) it reads public job sources: the SimplifyJobs new grad and internship lists, company boards on Greenhouse, Lever, Ashby, Workday, Recruitee and Breezy, the Hacker News Who is Hiring thread, Remote OK and Jobicy. When a new post passes your title and location filters, Claude scores it against your resume. A good score pings your phone with the link right away, and a packet with a tailored resume, a short cover letter and draft answers lands in `applications/` a minute or two later. You read it, fix what it flags, and submit the application yourself.
 
 ## Install
 
@@ -11,29 +13,39 @@ In Claude Code:
 /plugin install job-watch@job-watch
 ```
 
-Then ask Claude something like "set up my job watcher" and give it your resume. It walks you through the rest: your target roles and companies, a trial run, phone pings through the free ntfy app, and keeping the watcher running in the background.
+Then ask Claude to "set up my job watcher" and give it your resume. Claude asks for your daily limit, roles, places and companies, runs a trial without pings, sets up phone pings through the free ntfy app, and can keep the watcher running in the background.
 
 Without the plugin system, copy `skills/job-watch` into `~/.claude/skills/`.
 
 ## What you need
 
-- Claude Code, logged in. Scoring uses Haiku and drafting uses Sonnet, so each match counts against your Claude usage. `MAX_PER_RUN` caps how many posts it scores per check.
+- Claude Code, logged in. Scoring uses Haiku and drafting uses Sonnet, so both count against your Claude usage. A daily cap (100 scores by default, set during setup) bounds it.
 - Python 3.11 or newer. The watcher uses only the standard library.
 - The ntfy app on your phone, if you want pings.
 
 ## How it works
 
-`watch.py` reads each board's public API, keeps posts that are new, match your title and location filters and haven't been seen before, then calls `claude -p` with all tools, plugins and user settings turned off, so text in a job post can only influence the answer. Matches at or above `MIN_SCORE` get a packet in `applications/` with a tailored resume, a short cover letter, draft answers, and a list of requirements you don't meet. The packet only uses facts from your resume file.
+`watch.py` polls each source on its own schedule and records every post in `state.db`. The first poll of a source only records what is already there, so the watcher scores posts that appear after you start it. When a job appears in two places, such as a Simplify list and the company's own board, Claude scores it once.
 
-Your resume, settings and history stay in a folder of your choosing (`~/job-watch` by default), not in the plugin folder, so updates don't touch them.
+Claude runs as `claude -p` with every tool, MCP server, plugin and user setting turned off and no saved session, so a job post can influence only the score and the draft text. Pings carry the score, title, company and link, never text that Claude wrote. Packets use only facts from your resume file and end with a list of requirements that your resume doesn't meet.
+
+Requests go out with a named user agent, at most one at a time per host, with explicit timeouts. A 429 gets one retry after the server's requested wait, then that host rests for 30 minutes or longer. Every request is logged to `requests.log`.
+
+Your resume, settings and history stay in a workspace folder (`~/job-watch` by default) outside the plugin, so updates don't touch them. They leave your computer only as the prompts sent to Claude and the pings sent to ntfy.
 
 ## Limits
 
-- It only sees companies whose boards you list. LinkedIn, Indeed and Workday aren't covered. Don't point bots at LinkedIn: its terms ban them and accounts get restricted.
-- It never submits anything. When it helps you fill a form, it stops before the Submit button.
-- Tested on Linux. macOS and Windows steps are included but untested.
-- Anyone who knows your ntfy topic can read your pings, so pick a hard-to-guess one.
+- It doesn't read LinkedIn or Indeed. Their terms ban bots and accounts get restricted, so the watcher never fetches pages from either site.
+- Company boards cover only the companies that you list. The Simplify lists cover many companies at once but update a few minutes to hours after the company board does.
+- The Remote OK free feed runs about a day behind.
+- It never submits anything. When Claude helps you fill a form, it stops before the Submit button.
+- Tested on Linux. The macOS and Windows steps are untested.
+- Anyone who knows your ntfy topic can read your pings. Pick a hard-to-guess topic, or use an ntfy access token or your own ntfy server.
+
+## Contributing
+
+Bug reports, new sources and fixes are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first; it applies to people and to AI coding agents.
 
 ## License
 
-MIT
+MIT. See [LICENSE](LICENSE).

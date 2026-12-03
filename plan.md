@@ -2,7 +2,7 @@
 
 Goal: catch tech jobs (software engineering, new grad, internships, cybersecurity, ML/data) within 5 to 10 minutes of posting, from as many legitimate sources as possible, without wasting Claude usage or getting blocked.
 
-Status 2026-12-03: plan only. v0.1 is built and tested but not pushed.
+Status 2026-12-03: v0.2 built and tested (offline tests pass, one live poll per source passed). Email alerts not built yet. Where the build differs from this plan, "As built" at the end wins.
 
 ## 1. Speed: detect within minutes
 
@@ -88,8 +88,17 @@ The same job shows up on Simplify, the company board and Adzuna. Score it once.
 
 Tests: one fixture per parser from a real response (trimmed), plus tests for dedupe, daily cap, retry cap, 429 handling and first-seen baseline.
 
-## Open decisions for the user
+## Decisions (2026-12-03)
 
-- Email-alert parsing for LinkedIn and Indeed: build it (needs an app password from the user's email)?
-- SerpApi (paid) as an option: include or skip?
-- Default poll interval for ATS boards: 1 min or 2 min?
+- Email alerts for LinkedIn and Indeed: yes, only if everything stays on the user's machine. Waiting on one sample alert email from each to write the parsers. Alert text still goes to Claude for scoring, and the app password lives in a chmod 600 env file.
+- SerpApi: no.
+- Default poll: every 2 minutes; up to 5 is fine.
+
+## As built
+
+- State is sqlite (`state.db`), not `state.json`. v0.1 workspaces need no migration: the first poll is a baseline anyway.
+- Dedupe: strong keys (source job id, ATS job id from the apply URL) match anywhere. Weak keys (cleaned URL with the query kept, company + title + first location) match only across different sources, because one board can list the same title in the same city twice as two real openings.
+- Sources skipped: SmartRecruiters (robots.txt disallows all agents), Workable (public job URL unverified, date is day-only), Himalayas (pubDate is a last-updated time), USAJOBS (needs the user's email in the User-Agent), Adzuna (attribution logo rules), SerpApi (user said no).
+- Remote OK's free feed lags about 24 h, and its terms require a link back that names Remote OK; packets keep the original link. Jobicy is polled at most hourly.
+- A poll with more than 50 new matching posts is recorded as a baseline instead of being scored (board resets, first Simplify fetch after a long gap).
+- Host gap is 0.5 s; `requests.log` rotates at 5 MB instead of daily.
