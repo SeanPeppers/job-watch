@@ -3,3 +3,7 @@ matches.md
 applications/
 voice.md
 __pycache__/
+state.db
+state.db-*
+requests.log*
+trial/

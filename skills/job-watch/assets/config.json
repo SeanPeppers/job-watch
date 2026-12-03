@@ -1,5 +1,9 @@
 {
-  "boards": {
+  "sources": {
+    "simplify": [
+      "SimplifyJobs/New-Grad-Positions",
+      "SimplifyJobs/Summer2027-Internships"
+    ],
     "greenhouse": [
       "stripe"
     ],
@@ -8,21 +12,55 @@
     ],
     "ashby": [
       "ramp"
+    ],
+    "workday": [
+      "https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite"
+    ],
+    "hn": [
+      "all"
     ]
   },
   "title_include": [
     "software engineer",
-    "developer"
+    "software developer",
+    "developer",
+    "swe",
+    "backend",
+    "frontend",
+    "full stack",
+    "security",
+    "cybersecurity",
+    "security engineer",
+    "security analyst",
+    "soc analyst",
+    "penetration tester",
+    "machine learning",
+    "ml engineer",
+    "ai engineer",
+    "data scientist",
+    "data engineer",
+    "new grad",
+    "intern",
+    "internship"
   ],
   "title_exclude": [
     "senior",
+    "sr",
     "staff",
     "principal",
+    "lead",
     "manager",
-    "lead"
+    "director",
+    "head",
+    "architect"
   ],
   "locations": [
     "remote",
+    "united states",
+    "usa",
     "new york"
-  ]
+  ],
+  "daily_cap": 100,
+  "min_score": 70,
+  "every_min": 2
 }

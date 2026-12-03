@@ -1,12 +1,19 @@
 {
   "name": "job-watch",
-  "version": "0.1.0",
-  "description": "Watches Greenhouse, Lever and Ashby boards, scores fresh posts against your resume with Claude, drafts an application for good matches and pings your phone. You review and submit.",
+  "version": "0.2.0",
+  "description": "Polls tech job sources every 2 minutes (SimplifyJobs lists, Greenhouse, Lever, Ashby, Workday, Recruitee, Breezy, Hacker News, Remote OK, Jobicy), scores new posts against your resume with Claude, pings your phone and drafts an application packet. You review and submit.",
   "author": {
     "name": "SeanPeppers"
   },
   "homepage": "https://github.com/SeanPeppers/job-watch",
   "repository": "https://github.com/SeanPeppers/job-watch",
   "license": "MIT",
-  "keywords": ["jobs", "resume", "job-search", "skill"]
+  "keywords": [
+    "jobs",
+    "resume",
+    "job-search",
+    "internships",
+    "new-grad",
+    "skill"
+  ]
 }

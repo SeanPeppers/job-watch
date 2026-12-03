@@ -4,8 +4,8 @@ Description=Job watcher
 [Service]
 WorkingDirectory=__WORKDIR__
 Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
-Environment=NTFY_TOPIC=replace-with-your-topic
-Environment=MAX_AGE_MIN=60
+# NTFY_TOPIC and optional NTFY_TOKEN live here, readable only by you (chmod 600)
+EnvironmentFile=-%h/.config/job-watch.env
 ExecStart=/usr/bin/env python3 -u watch.py --loop
 Restart=always
 RestartSec=60
