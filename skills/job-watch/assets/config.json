@@ -1,0 +1,28 @@
+{
+  "boards": {
+    "greenhouse": [
+      "stripe"
+    ],
+    "lever": [
+      "palantir"
+    ],
+    "ashby": [
+      "ramp"
+    ]
+  },
+  "title_include": [
+    "software engineer",
+    "developer"
+  ],
+  "title_exclude": [
+    "senior",
+    "staff",
+    "principal",
+    "manager",
+    "lead"
+  ],
+  "locations": [
+    "remote",
+    "new york"
+  ]
+}

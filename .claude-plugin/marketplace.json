@@ -1,0 +1,15 @@
+{
+  "name": "job-watch",
+  "owner": {
+    "name": "SeanPeppers"
+  },
+  "plugins": [
+    {
+      "name": "job-watch",
+      "source": "./"
+    }
+  ],
+  "metadata": {
+    "description": "Watch job boards around the clock, score new posts against your resume, draft applications and ping your phone"
+  }
+}
